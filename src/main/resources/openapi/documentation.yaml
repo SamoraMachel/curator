@@ -1,0 +1,455 @@
+openapi: "3.0.3"
+info:
+  title: "Application API"
+  description: "Application API"
+  version: "1.0.0"
+
+paths:
+  
+  /profile:
+    post:
+      tags:
+        - Profile
+      summary: Create or upsert a profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProfileRequest'
+      responses:
+        "201":
+          description: Profile created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+    get:
+      tags:
+        - Profile
+      summary: Get a profile by user id
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Profile found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+    put:
+      tags:
+        - Profile
+      summary: Update a profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+    delete:
+      tags:
+        - Profile
+      summary: Delete a profile
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Profile deleted
+  /profile/itineraries:
+    get:
+      tags:
+        - Profile
+      summary: Get itineraries created by a profile
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of itineraries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ItineraryResponse'
+  /profile/bookmarked:
+    get:
+      tags:
+        - Profile
+      summary: Get itineraries bookmarked by a profile
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of bookmarked itineraries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ItineraryResponse'
+  /profile/liked:
+    get:
+      tags:
+        - Profile
+      summary: Get itineraries liked by a profile
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of liked itineraries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ItineraryResponse'
+  /itinerary:
+    post:
+      tags:
+        - Itinerary
+      summary: Create a new itinerary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateItineraryRequest'
+      responses:
+        "201":
+          description: Itinerary created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryResponse'
+    get:
+      tags:
+        - Itinerary
+      summary: Get an itinerary by id
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Itinerary found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryResponse'
+    put:
+      tags:
+        - Itinerary
+      summary: Update an itinerary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateItineraryRequest'
+      responses:
+        "200":
+          description: Itinerary updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryResponse'
+    delete:
+      tags:
+        - Itinerary
+      summary: Delete an itinerary
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Itinerary deleted
+  /itinerary/stats:
+    get:
+      tags:
+        - Itinerary
+      summary: Get itinerary statistics
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Itinerary statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItineraryStatsResponse'
+  /itinerary/comments:
+    post:
+      tags:
+        - Itinerary
+      summary: Add a comment to an itinerary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCommentRequest'
+      responses:
+        "201":
+          description: Comment added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+    get:
+      tags:
+        - Itinerary
+      summary: List comments for an itinerary
+      parameters:
+        - name: itineraryId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommentResponse'
+    delete:
+      tags:
+        - Itinerary
+      summary: Delete a comment
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Comment deleted
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ProfileResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        personality:
+          $ref: '#/components/schemas/PersonalityResponse'
+        createdAt:
+          type: string
+          format: date-time
+    CreateProfileRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        personality:
+          type: string
+    UpdateProfileRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        personality:
+          type: string
+    PersonalityResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        personality:
+          type: string
+    ItineraryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        isPublic:
+          type: boolean
+        verified:
+          type: boolean
+        likesCount:
+          type: integer
+        savedCount:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItineraryItemResponse'
+    CreateItineraryRequest:
+      type: object
+      required: [userId, title]
+      properties:
+        userId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isPublic:
+          type: boolean
+        verified:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItineraryItemRequest'
+    ItineraryItemRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        itineraryId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        order:
+          type: integer
+    UpdateItineraryRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isPublic:
+          type: boolean
+        verified:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItineraryItemRequest'
+    ItineraryItemResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        order:
+          type: integer
+    ItineraryStatsResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        views:
+          type: integer
+        likes:
+          type: integer
+        saves:
+          type: integer
+    AddCommentRequest:
+      type: object
+      required: [itineraryId, userId, content]
+      properties:
+        itineraryId:
+          type: string
+        userId:
+          type: string
+        content:
+          type: string
+    CommentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        itineraryId:
+          type: string
+        userId:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
