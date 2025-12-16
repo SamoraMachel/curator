@@ -6,6 +6,10 @@ import com.itinerary.application.usecase.create.CreateProfileUseCase
 import com.itinerary.application.usecase.delete.DeleteCommentUseCase
 import com.itinerary.application.usecase.delete.DeleteItineraryUseCase
 import com.itinerary.application.usecase.delete.DeleteProfileUseCase
+import com.itinerary.application.usecase.quiz.GetQuizProgressUseCase
+import com.itinerary.application.usecase.quiz.GetQuizQuestionsUseCase
+import com.itinerary.application.usecase.quiz.SavePersonalityToProfileUseCase
+import com.itinerary.application.usecase.quiz.SubmitQuizAndCalculatePersonalityUseCase
 import com.itinerary.application.usecase.retrieve.GetBookmarkedItinerariesUseCase
 import com.itinerary.application.usecase.retrieve.GetCommentsUseCase
 import com.itinerary.application.usecase.retrieve.GetItineraryStatsUseCase
@@ -52,4 +56,11 @@ val itineraryModule = module {
 
 val commentModule = module {
 
+}
+
+val quizModule = module {
+    singleOf(::GetQuizQuestionsUseCase)
+    singleOf(::SubmitQuizAndCalculatePersonalityUseCase)
+    singleOf(::SavePersonalityToProfileUseCase)
+    singleOf(::GetQuizProgressUseCase)
 }

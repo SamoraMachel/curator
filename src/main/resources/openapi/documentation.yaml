@@ -264,6 +264,73 @@ paths:
       responses:
         "204":
           description: Comment deleted
+  /quiz:
+    get:
+      tags:
+        - Quiz
+      summary: Get all personality quiz questions
+      responses:
+        "200":
+          description: List of quiz questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuizQuestionResponse'
+  /quiz/{id}:
+    get:
+      tags:
+        - Quiz
+      summary: Get specific quiz question by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quiz question
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizQuestionResponse'
+  /quiz/submit:
+    post:
+      tags:
+        - Quiz
+      summary: Submit quiz answers and get personality result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitQuizRequest'
+      responses:
+        "200":
+          description: Personality result calculated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalityResultResponse'
+  /quiz/progress:
+    get:
+      tags:
+        - Quiz
+      summary: Get quiz progress
+      parameters:
+        - name: answered
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quiz progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizProgressResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -453,3 +520,83 @@ components:
         createdAt:
           type: string
           format: date-time
+    QuizQuestionResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        category:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizOptionResponse'
+    QuizOptionResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+    QuizAnswerRequest:
+      type: object
+      required: [question_id, option_id]
+      properties:
+        question_id:
+          type: integer
+        option_id:
+          type: integer
+    SubmitQuizRequest:
+      type: object
+      required: [user_id, answers]
+      properties:
+        user_id:
+          type: string
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizAnswerRequest'
+    PersonalityResultResponse:
+      type: object
+      properties:
+        personality_category:
+          type: string
+        personality_subcategory:
+          type: string
+        category_description:
+          type: string
+        subcategory_description:
+          type: string
+        description:
+          type: string
+        traits:
+          type: array
+          items:
+            type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        travel_style:
+          type: string
+        recommended_activities:
+          type: array
+          items:
+            type: string
+        trait_scores:
+          type: object
+          additionalProperties:
+            type: integer
+    QuizProgressResponse:
+      type: object
+      properties:
+        total_questions:
+          type: integer
+        answered_questions:
+          type: integer
+        remaining_questions:
+          type: integer
+        completion_percentage:
+          type: integer
